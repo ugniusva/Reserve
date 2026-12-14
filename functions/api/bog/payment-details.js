@@ -1,4 +1,5 @@
 import { adminAuthenticated } from "../admin/_auth.js";
+import { ADMIN_MAINTENANCE, unavailable } from "../../_admin-maintenance.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -39,6 +40,7 @@ async function getBogAccessToken(env) {
 }
 
 export async function onRequestGet(context) {
+  if (ADMIN_MAINTENANCE) return unavailable();
   try {
     if (!(await adminAuthenticated(context.request, context.env))) {
       return json({ ok: false, error: "Unauthorized" }, 401);
