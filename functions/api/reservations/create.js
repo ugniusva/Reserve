@@ -13,6 +13,7 @@ import {
   readCapacitySnapshot,
 } from "./_capacity.js";
 import { bookingIsClosed, CLOSED_BOOKING_MESSAGE, openBookingGuard } from "./_closures.js";
+import { PUBLIC_BOOKING_PAUSED, pausedCheckout } from "../../_booking-maintenance.js";
 
 const DEPOSIT_PER_PERSON = 50; // testing; later change to 50
 
@@ -172,6 +173,7 @@ async function createBogOrder({ env, request, reservation, amount }) {
 }
 
 export async function onRequestPost(context) {
+  if (PUBLIC_BOOKING_PAUSED) return pausedCheckout(context.request);
   return createReservation(context);
 }
 
